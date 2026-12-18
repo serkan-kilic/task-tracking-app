@@ -1,0 +1,60 @@
+import { useTasks } from "../hooks/useTasks";
+import { useTaskFilterStore, type TaskPriorityFilter } from "../store/taskFilterStore";
+import { TASK_STATUSES, type Task, type TaskStatus } from "../types/task";
+import { filterTasks } from "../utils/filterTasks";
+import { TaskColumn } from "./TaskColumn";
+
+function getColumnTasks(
+    tasks: Task[], 
+    status: TaskStatus, 
+    selectedStatuses: TaskStatus[], 
+    priority: TaskPriorityFilter, 
+    search: string
+): Task[]{
+    const columnTasks = tasks.filter((task) => task.status === status);
+    const shouldFilter = selectedStatuses.length === 0 || selectedStatuses.includes(status);
+
+    return shouldFilter ? filterTasks(columnTasks, priority, search) : columnTasks;
+}
+
+export function TaskBoard(){
+    const {data,isPending,isError,error} = useTasks();
+
+    const selectedStatuses = useTaskFilterStore((s) => s.selectedStatuses);
+    const priority = useTaskFilterStore((s) => s.priority);
+    const search = useTaskFilterStore((s) => s.search);
+    const toggleStatus = useTaskFilterStore((s) => s.toggleStatus);
+
+    if(isPending){
+        return <p>Yükleniyor...</p>
+    }
+    if(isError){
+        return <p>Hata: {error.message} </p>
+    }
+
+    const tasks = data ?? [];
+
+    return (
+        <div>
+            {TASK_STATUSES.map((status) => {
+                const columnTasks = getColumnTasks(
+                    tasks,
+                    status,
+                    selectedStatuses,
+                    priority,
+                    search
+                );
+            
+                return ( 
+                    <TaskColumn 
+                    key={status}
+                    status={status}
+                    tasks={columnTasks}
+                    isSelected={selectedStatuses.includes(status)}
+                    onToggle={() => toggleStatus(status)}
+                    />
+                )
+            })}
+        </div>
+    )
+}
