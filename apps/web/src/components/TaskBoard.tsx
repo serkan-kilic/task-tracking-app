@@ -2,6 +2,7 @@ import { useTasks } from "../hooks/useTasks";
 import { useTaskFilterStore, type TaskPriorityFilter } from "../store/taskFilterStore";
 import { TASK_STATUSES, type Task, type TaskStatus } from "../types/task";
 import { filterTasks } from "../utils/filterTasks";
+import { sortTasks } from "../utils/sortTasks";
 import { TaskColumn } from "./TaskColumn";
 
 function getColumnTasks(
@@ -13,8 +14,9 @@ function getColumnTasks(
 ): Task[] {
   const columnTasks = tasks.filter((task) => task.status === status);
   const shouldFilter = selectedStatuses.length === 0 || selectedStatuses.includes(status);
+  const visibleTasks = shouldFilter ? filterTasks(columnTasks, priority, search) : columnTasks;
 
-  return shouldFilter ? filterTasks(columnTasks, priority, search) : columnTasks;
+  return sortTasks(visibleTasks);
 }
 
 export function TaskBoard() {
