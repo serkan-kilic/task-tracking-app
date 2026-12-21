@@ -10,6 +10,8 @@ create table tasks(
   priority varchar(30) not null default 'low' check (priority in ('low','medium','high'))
 );
 
+alter table tasks alter column start_date set default current_date; /*veritabanı sunucusunun saat dilimine göre bugünü verir!!!!*/
+
 /*
 status: done,in_progress,todo
 priority: high,medium,low
@@ -24,3 +26,4 @@ for all
 to anon
 using(true)
 with check(true);
+
