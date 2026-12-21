@@ -5,56 +5,67 @@ import { filterTasks } from "../utils/filterTasks";
 import { TaskColumn } from "./TaskColumn";
 
 function getColumnTasks(
-    tasks: Task[], 
-    status: TaskStatus, 
-    selectedStatuses: TaskStatus[], 
-    priority: TaskPriorityFilter, 
-    search: string
-): Task[]{
-    const columnTasks = tasks.filter((task) => task.status === status);
-    const shouldFilter = selectedStatuses.length === 0 || selectedStatuses.includes(status);
+  tasks: Task[],
+  status: TaskStatus,
+  selectedStatuses: TaskStatus[],
+  priority: TaskPriorityFilter,
+  search: string
+): Task[] {
+  const columnTasks = tasks.filter((task) => task.status === status);
+  const shouldFilter = selectedStatuses.length === 0 || selectedStatuses.includes(status);
 
-    return shouldFilter ? filterTasks(columnTasks, priority, search) : columnTasks;
+  return shouldFilter ? filterTasks(columnTasks, priority, search) : columnTasks;
 }
 
-export function TaskBoard(){
-    const {data,isPending,isError,error} = useTasks();
+export function TaskBoard() {
+  const { data, isPending, isError, error } = useTasks();
 
-    const selectedStatuses = useTaskFilterStore((s) => s.selectedStatuses);
-    const priority = useTaskFilterStore((s) => s.priority);
-    const search = useTaskFilterStore((s) => s.search);
-    const toggleStatus = useTaskFilterStore((s) => s.toggleStatus);
+  const selectedStatuses = useTaskFilterStore((s) => s.selectedStatuses);
+  const priority = useTaskFilterStore((s) => s.priority);
+  const search = useTaskFilterStore((s) => s.search);
+  const toggleStatus = useTaskFilterStore((s) => s.toggleStatus);
 
-    if(isPending){
-        return <p>Yükleniyor...</p>
-    }
-    if(isError){
-        return <p>Hata: {error.message} </p>
-    }
-
-    const tasks = data ?? [];
-
+  if (isPending) {
     return (
-        <div>
-            {TASK_STATUSES.map((status) => {
-                const columnTasks = getColumnTasks(
-                    tasks,
-                    status,
-                    selectedStatuses,
-                    priority,
-                    search
-                );
-            
-                return ( 
-                    <TaskColumn 
-                    key={status}
-                    status={status}
-                    tasks={columnTasks}
-                    isSelected={selectedStatuses.includes(status)}
-                    onToggle={() => toggleStatus(status)}
-                    />
-                )
-            })}
-        </div>
-    )
+      <div className="board-status" role="status" aria-live="polite">
+        <span className="board-status__spinner" aria-hidden="true" />
+        <p className="board-status__text">Görevler yükleniyor...</p>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="board-status board-status--error" role="alert">
+        <p className="board-status__title">Görevler yüklenemedi</p>
+        <p className="board-status__detail">{error.message}</p>
+      </div>
+    );
+  }
+
+  const tasks = data ?? [];
+
+  return (
+    <div className="board">
+      {TASK_STATUSES.map((status) => {
+        const columnTasks = getColumnTasks(
+          tasks,
+          status,
+          selectedStatuses,
+          priority,
+          search
+        );
+
+        return (
+          <TaskColumn
+            key={status}
+            status={status}
+            tasks={columnTasks}
+            isSelected={selectedStatuses.includes(status)}
+            onToggle={() => toggleStatus(status)}
+          />
+        );
+      })}
+    </div>
+  );
 }
