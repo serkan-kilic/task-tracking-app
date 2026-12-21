@@ -388,6 +388,31 @@ body {
   font-weight: 600;
 }
 
+.task-card[data-overdue="true"] {
+  background: var(--overdue-bg);
+  border-color: var(--overdue-border);
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.25), 0 6px 16px -4px rgba(185, 28, 28, 0.22);
+  color: var(--overdue-text);
+}
+
+.task-card[data-overdue="true"] .task-card__due {
+  color: var(--overdue-alert);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.task-card[data-overdue="true"] .task-card__overdue-label {
+  margin-left: auto;
+  background-color: var(--overdue-badge-bg);
+  color: var(--overdue-badge-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
 .board-status {
   min-height: var(--column-height);
   margin-top: 16px;

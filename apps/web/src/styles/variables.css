@@ -44,6 +44,15 @@
   --priority-high-border: #ef4444;
   --priority-high-text: #7f1d1d;
 
+  /* Süresi Geçenler */
+  --overdue-bg: #fff5f5;
+  --overdue-border: #fca5a5;
+  --overdue-border-accent: #dc2626;
+  --overdue-text: #1f2937;
+  --overdue-alert: #b91c1c;
+  --overdue-badge-bg: #991b1b;
+  --overdue-badge-text: #ffffff;
+
   --column-height: 560px;
   --radius-md: 10px;
   --radius-sm: 8px;
