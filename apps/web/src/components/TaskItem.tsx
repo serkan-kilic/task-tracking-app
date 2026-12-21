@@ -1,21 +1,28 @@
-import type { Task } from "../types/task"
+import { PRIORITY_LABELS, type Task } from "../types/task";
 
 type TaskItemProps = {
-    task: Task
-}
+  task: Task;
+};
 
-export function TaskItem({task}: TaskItemProps){
-    return(
-        <li>
-            <div>
-                <h3>{task.title}</h3>
-                <ul>
-                    <li><span>Öncelik: </span>{task.priority}</li>
-                    <li><span>Durum: </span>{task.status}</li>
-                    {task.description ? (<li><span>Görev Açıklaması: </span>{task.description}</li>) : null}
-                    <li><span>Son Teslim Tarihi: </span>{task.due_date}</li>
-                </ul>
-            </div>
-        </li>
-    )
+export function TaskItem({ task }: TaskItemProps) {
+  return (
+    <li className="task-card" data-priority={task.priority}>
+      <div className="task-card__header">
+        <h3 className="task-card__title">{task.title}</h3>
+        <span className="task-card__badge" data-priority={task.priority}>
+          {PRIORITY_LABELS[task.priority]} Öncelik
+        </span>
+      </div>
+
+      {task.description ? (
+        <p className="task-card__description">{task.description}</p>
+      ) : null}
+
+      <div className="task-card__footer">
+        <time className="task-card__due" dateTime={task.due_date}>
+          {task.due_date}
+        </time>
+      </div>
+    </li>
+  );
 }

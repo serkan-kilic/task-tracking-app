@@ -1,0 +1,50 @@
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-muted: #eef2f6;
+  --border: #d7dee8;
+  --text: #16202a;
+  --text-muted: #5c6b7a;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Yapılacak (Mor): açık -> koyu */
+  --todo-soft: #f5f3ff;
+  --todo-header: #ddd6fe;
+  --todo-border: #8b5cf6;
+  --todo-selected: #5b21b6;
+  --todo-text: #3b0764;
+
+  /* Yapılıyor (Mavi): açık -> koyu */
+  --in-progress-soft: #eff6ff;
+  --in-progress-header: #bfdbfe;
+  --in-progress-border: #2563eb;
+  --in-progress-selected: #1d4ed8;
+  --in-progress-text: #172554;
+
+  /* Tamamlandı (Yeşil): açık -> koyu */
+  --done-soft: #f0fdf4;
+  --done-header: #bbf7d0;
+  --done-border: #16a34a;
+  --done-selected: #166534;
+  --done-text: #052e16;
+
+  /* Öncelik (Düşük / Orta / Yüksek) */
+  --priority-low-soft: #fef9c3;
+  --priority-low-border: #fde047;
+  --priority-low-text: #713f12;
+
+  --priority-medium-soft: #ffedd5;
+  --priority-medium-border: #fb923c;
+  --priority-medium-text: #7c2d12;
+
+  --priority-high-soft: #fee2e2;
+  --priority-high-border: #ef4444;
+  --priority-high-text: #7f1d1d;
+
+  --column-height: 560px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+}
