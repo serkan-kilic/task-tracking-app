@@ -53,7 +53,7 @@
   --overdue-badge-bg: #991b1b;
   --overdue-badge-text: #ffffff;
 
-  --column-height: 560px;
+  --column-height: max(420px, calc(100dvh - 110px));
   --radius-md: 10px;
   --radius-sm: 8px;
 }
