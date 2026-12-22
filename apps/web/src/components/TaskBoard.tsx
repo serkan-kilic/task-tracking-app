@@ -1,4 +1,8 @@
+import { useState } from "react";
+import { useCreateTask } from "../hooks/useCreateTask";
 import { useTasks } from "../hooks/useTasks";
+import { useUpdateTask } from "../hooks/useUpdateTask";
+import type { TaskFormValues } from "../schemas/task";
 import { useTaskFilterStore, type TaskPriorityFilter } from "../store/taskFilterStore";
 import { TASK_STATUSES, type Task, type TaskStatus } from "../types/task";
 import { filterTasks } from "../utils/filterTasks";
@@ -21,6 +25,12 @@ function getColumnTasks(
 
 export function TaskBoard() {
   const { data, isPending, isError, error } = useTasks();
+
+  const createTaskMutation = useCreateTask();
+  const updateTaskMutation = useUpdateTask();
+
+  const [editingTaskId,setEditingTaskId] = useState<number | null>(null);
+  const [isCreatingInTodo,setIsCreatingInTodo] = useState(false);
 
   const selectedStatuses = useTaskFilterStore((s) => s.selectedStatuses);
   const priority = useTaskFilterStore((s) => s.priority);
@@ -47,6 +57,47 @@ export function TaskBoard() {
 
   const tasks = data ?? [];
 
+  const handleStartCreate = () => {
+    setEditingTaskId(null);
+    setIsCreatingInTodo(true);
+    createTaskMutation.reset();
+  };
+
+  const handleCancelCreate = () => {
+    setIsCreatingInTodo(false);
+    createTaskMutation.reset();
+  };
+
+  const handleCreateTask = (values: TaskFormValues) => {
+    createTaskMutation.mutate(values, {
+      onSuccess: () => {
+        setIsCreatingInTodo(false);
+      },
+    });
+  };
+
+  const handleStartEdit = (taskId: number) => {
+    setIsCreatingInTodo(false);
+    setEditingTaskId(taskId);
+    updateTaskMutation.reset();
+  };
+
+  const handleCancelEdit = () => {
+    setEditingTaskId(null);
+    updateTaskMutation.reset();
+  };
+
+  const handleUpdateTask = (id: number, values: TaskFormValues) => {
+    updateTaskMutation.mutate({id,values},{
+      onSuccess: () => {
+        setEditingTaskId(null);
+      },
+    });
+  };
+
+  const createTaskError = createTaskMutation.error instanceof Error ? createTaskMutation.error.message : null;
+  const updateTaskError = updateTaskMutation.error instanceof Error ? updateTaskMutation.error.message : null;
+
   return (
     <div className="board">
       {TASK_STATUSES.map((status) => {
@@ -65,6 +116,18 @@ export function TaskBoard() {
             tasks={columnTasks}
             isSelected={selectedStatuses.includes(status)}
             onToggle={() => toggleStatus(status)}
+            editingTaskId={editingTaskId}
+            isUpdatingTask={updateTaskMutation.isPending}
+            updateTaskError={updateTaskError}
+            onStartEdit={handleStartEdit}
+            onCancelEdit={handleCancelEdit}
+            onUpdateTask={handleUpdateTask}
+            isCreatingInTodo={isCreatingInTodo}
+            isCreatingTask={createTaskMutation.isPending}
+            createTaskError={createTaskError}
+            onStartCreate={handleStartCreate}
+            onCancelCreate={handleCancelCreate}
+            onCreateTask={handleCreateTask}
           />
         );
       })}

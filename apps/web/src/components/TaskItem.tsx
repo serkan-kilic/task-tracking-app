@@ -1,14 +1,31 @@
 import { useUpdateTaskStatus } from "../hooks/useUpdateTaskStatus";
+import type { TaskFormValues } from "../schemas/task";
 import { PRIORITY_LABELS, STATUS_LABELS, type Task } from "../types/task";
 import { getLocalToday } from "../utils/date";
 import { isOverdue } from "../utils/isOverdue";
 import { getNextStatus, getPreviousStatus } from "../utils/taskStatus";
+import { TaskForm } from "./TaskForm";
 
 type TaskItemProps = {
   task: Task;
+  isEditing: boolean;
+  isUpdating: boolean;
+  updateError?: string | null;
+  onStartEdit: () => void;
+  onCancelEdit: () => void;
+  onUpdateTask: (id:number,values: TaskFormValues) => void;
 };
 
-export function TaskItem({ task }: TaskItemProps) {
+function taskToFormState(task: Task){
+  return{
+    title: task.title,
+    description: task.description ?? "",
+    due_date: task.due_date,
+    priority: task.priority,
+  }
+}
+
+export function TaskItem({ task,isEditing,isUpdating,updateError,onStartEdit,onCancelEdit,onUpdateTask }: TaskItemProps) {
   const today = getLocalToday();
   const overdue = isOverdue(task,today);
 
@@ -16,6 +33,20 @@ export function TaskItem({ task }: TaskItemProps) {
   
   const previousStatus = getPreviousStatus(task.status);
   const nextStatus = getNextStatus(task.status);
+
+  if(isEditing){
+    return (
+      <li className="task-card--editing">
+        <TaskForm
+        initialValues={taskToFormState(task)}
+        onSubmit={(values: TaskFormValues) => onUpdateTask(task.id,values)}
+        onCancel={onCancelEdit}
+        isPending={isUpdating}
+        serverError={updateError}
+        />
+      </li>
+    )
+  }
 
   return (
     <li className="task-card" data-priority={task.priority} data-overdue={overdue ? 'true' : undefined}>
@@ -72,6 +103,17 @@ export function TaskItem({ task }: TaskItemProps) {
         </span>
       )}
 
+      </div>
+
+      <div className="task-card__actions">
+        <button
+        type="button"
+        className="task-card__action"
+        onClick={onStartEdit}
+        aria-label={`Görev düzenle: ${task.title}`}
+        >
+          Düzenle
+        </button>
       </div>
 
       {isError && (
