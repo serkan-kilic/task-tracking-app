@@ -348,6 +348,7 @@ body {
 .task-card__actions {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   margin: 4px -16px -14px;
   padding: 10px 16px;
   border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
@@ -401,7 +402,6 @@ body {
   color: #dc2626;
   border-color: #dc2626;
   background: transparent;
-  margin-left: auto;
 }
 
 .task-card__action--danger:hover:not(:disabled) {

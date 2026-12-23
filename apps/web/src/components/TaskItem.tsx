@@ -66,33 +66,9 @@ export function TaskItem({ task,isEditing,isUpdating,updateError,onStartEdit,onC
       </div>
 
       <div className="task-card__body">
-        {previousStatus !== null && (
-        <button 
-        type="button"
-        className="task-card__move task-card__move--prev"
-        disabled={updateStatusIsPending || deleteIsPending}
-        aria-label={`${STATUS_LABELS[previousStatus]} durumuna taşı: ${task.title}`}
-        onClick={() => updateStatusMutate({id: task.id,status: previousStatus})}
-        >
-          &lt;
-        </button>
-      )}
-
       {task.description ? (
         <p className="task-card__description">{task.description}</p>
       ) : null}
-
-      {nextStatus !== null && (
-        <button
-        type="button"
-        className="task-card__move task-card__move--next"
-        disabled={updateStatusIsPending || deleteIsPending}
-        aria-label={`${STATUS_LABELS[nextStatus]} durumuna taşı: ${task.title}`}
-        onClick={() => updateStatusMutate({id: task.id,status: nextStatus})}
-        >
-          &gt;
-        </button>
-      )}
       </div>
 
       <div className="task-card__footer">
@@ -114,6 +90,18 @@ export function TaskItem({ task,isEditing,isUpdating,updateError,onStartEdit,onC
       </div>
 
       <div className="task-card__actions">
+        {previousStatus !== null && (
+        <button 
+        type="button"
+        className="task-card__move task-card__move--prev"
+        disabled={updateStatusIsPending || deleteIsPending}
+        aria-label={`${STATUS_LABELS[previousStatus]} durumuna taşı: ${task.title}`}
+        onClick={() => updateStatusMutate({id: task.id,status: previousStatus})}
+        >
+          &lt;
+        </button>
+      )}
+
         <button
         type="button"
         className="task-card__action"
@@ -132,6 +120,18 @@ export function TaskItem({ task,isEditing,isUpdating,updateError,onStartEdit,onC
         >
           Sil
         </button>
+
+        {nextStatus !== null && (
+        <button
+        type="button"
+        className="task-card__move task-card__move--next"
+        disabled={updateStatusIsPending || deleteIsPending}
+        aria-label={`${STATUS_LABELS[nextStatus]} durumuna taşı: ${task.title}`}
+        onClick={() => updateStatusMutate({id: task.id,status: nextStatus})}
+        >
+          &gt;
+        </button>
+      )}
       </div>
 
       {updateStatusIsError && (
