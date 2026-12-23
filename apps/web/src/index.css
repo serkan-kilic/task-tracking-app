@@ -397,6 +397,19 @@ body {
   cursor: not-allowed;
 }
 
+.task-card__action--danger {
+  color: #dc2626;
+  border-color: #dc2626;
+  background: transparent;
+  margin-left: auto;
+}
+
+.task-card__action--danger:hover:not(:disabled) {
+  background: #dc2626;
+  color: var(--surface, #fff);
+  border-color: #dc2626;
+}
+
 /* Düzenleme modunda dış <li> çift çerçeve yapmasın */
 .task-card--editing {
   list-style: none;
