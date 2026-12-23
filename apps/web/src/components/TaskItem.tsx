@@ -1,3 +1,4 @@
+import { useDeleteTask } from "../hooks/useDeleteTask";
 import { useUpdateTaskStatus } from "../hooks/useUpdateTaskStatus";
 import type { TaskFormValues } from "../schemas/task";
 import { PRIORITY_LABELS, STATUS_LABELS, type Task } from "../types/task";
@@ -29,7 +30,14 @@ export function TaskItem({ task,isEditing,isUpdating,updateError,onStartEdit,onC
   const today = getLocalToday();
   const overdue = isOverdue(task,today);
 
-  const {mutate,isPending,isError} = useUpdateTaskStatus();
+  const {mutate: updateStatusMutate,
+    isPending: updateStatusIsPending,
+    isError: updateStatusIsError
+  } = useUpdateTaskStatus();
+  const {mutate: deleteMutate,
+    isPending: deleteIsPending,
+    isError: delteIsError
+  } = useDeleteTask();
   
   const previousStatus = getPreviousStatus(task.status);
   const nextStatus = getNextStatus(task.status);
@@ -62,9 +70,9 @@ export function TaskItem({ task,isEditing,isUpdating,updateError,onStartEdit,onC
         <button 
         type="button"
         className="task-card__move task-card__move--prev"
-        disabled={isPending}
+        disabled={updateStatusIsPending || deleteIsPending}
         aria-label={`${STATUS_LABELS[previousStatus]} durumuna taşı: ${task.title}`}
-        onClick={() => mutate({id: task.id,status: previousStatus})}
+        onClick={() => updateStatusMutate({id: task.id,status: previousStatus})}
         >
           &lt;
         </button>
@@ -78,9 +86,9 @@ export function TaskItem({ task,isEditing,isUpdating,updateError,onStartEdit,onC
         <button
         type="button"
         className="task-card__move task-card__move--next"
-        disabled={isPending}
+        disabled={updateStatusIsPending || deleteIsPending}
         aria-label={`${STATUS_LABELS[nextStatus]} durumuna taşı: ${task.title}`}
-        onClick={() => mutate({id: task.id,status: nextStatus})}
+        onClick={() => updateStatusMutate({id: task.id,status: nextStatus})}
         >
           &gt;
         </button>
@@ -110,15 +118,31 @@ export function TaskItem({ task,isEditing,isUpdating,updateError,onStartEdit,onC
         type="button"
         className="task-card__action"
         onClick={onStartEdit}
+        disabled= {deleteIsPending}
         aria-label={`Görev düzenle: ${task.title}`}
         >
           Düzenle
         </button>
+        <button
+        type="button"
+        className="task-card__action task-card__action--danger"
+        onClick={() => deleteMutate(task.id)}
+        disabled={deleteIsPending}
+        aria-label={`Görev sil: ${task.title}`}
+        >
+          Sil
+        </button>
       </div>
 
-      {isError && (
+      {updateStatusIsError && (
         <p className="task-card__error" role="alert">
           Durum güncellenemedi.
+        </p>
+      )}
+
+      {delteIsError && (
+        <p className="task-card__error" role="alert">
+          Görev silinemedi.
         </p>
       )}
     </li>
