@@ -17,6 +17,7 @@ export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
 export type Task = {
     id: number;
+    user_id: number | null;
     created_at: string;
     start_date: string;
     end_date: string | null;
