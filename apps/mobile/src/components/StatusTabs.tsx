@@ -57,7 +57,13 @@ export function StatusTabs({value,counts,onChange}: StatusTabsProps){
 const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
+        alignItems: 'center',
+        padding: 4,
         gap: 8,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.surfaceMuted,
     },
     tab: {
         flex: 1,
@@ -65,16 +71,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
-        paddingHorizontal: 8,
-        paddingVertical: 10,
+        paddingHorizontal: 7,
+        paddingVertical: 9,
         borderRadius: 10,
         borderWidth: 1,
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
     },
     label: {
-        fontSize: 13,
-        color: theme.colors.text,
+        fontSize: 12,
+        color: theme.colors.textMuted,
         flexShrink: 1,
     },
     badge: {
@@ -84,11 +90,11 @@ const styles = StyleSheet.create({
         borderRadius: 999,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: theme.colors.border,
+        backgroundColor: theme.colors.surface,
     },
     badgeText: {
         fontSize: 11,
         fontWeight: '600',
-        color: theme.colors.text
+        color: theme.colors.textMuted,
     },
 })

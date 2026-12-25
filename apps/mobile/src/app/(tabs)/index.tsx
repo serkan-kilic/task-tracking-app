@@ -61,12 +61,14 @@ export default function Index() {
         <Text style={styles.title}>Görevler</Text>
       </View>
 
-      <TaskFilter />
-      <StatusTabs
-      value={selectedStatus}
-      counts={counts}
-      onChange={setSelectedStatus}
-      />
+      <View style={styles.filterGroup}>
+        <TaskFilter />
+        <StatusTabs
+        value={selectedStatus}
+        counts={counts}
+        onChange={setSelectedStatus}
+        />
+      </View>
 
       <FlatList
       data={visibleTasks}
@@ -89,14 +91,12 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: theme.colors.background,
+    paddingHorizontal: 16,
   },
   center: {
     flex: 1,
     backgroundColor: theme.colors.background,
-    justifyContent: "center",
-    alignItems: "center",
     gap: 8,
   },
   header: {
@@ -107,6 +107,10 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
     color: theme.colors.text,
+  },
+  filterGroup: {
+    gap: 12,
+    marginBottom: 4,
   },
   listContent: {
     paddingTop: 12,
