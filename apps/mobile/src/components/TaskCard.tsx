@@ -1,3 +1,4 @@
+import { useDeleteTask } from "@/hooks/useDeleteTask";
 import { useUpdateTaskStatus } from "@/hooks/useUpdateTaskStatus";
 import { theme } from "@/theme";
 import { PRIORITY_LABELS, type Task } from "@/types/task";
@@ -8,13 +9,27 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type TaskCardProps = {
     task: Task,
+    onEdit: (task: Task) => void;
 }
 
-export function TaskCard({task}:TaskCardProps){
+export function TaskCard({task,onEdit}:TaskCardProps){
     const overdue = isOverdue(task);
     const priorityPalette = theme.colors.priorities[task.priority];
+    const statusPalette = theme.colors.statuses[task.status];
 
-    const { mutate, isPending, isError} = useUpdateTaskStatus();
+    const { mutate: updateStatusMutate,
+        isPending: updateStatusIsPending,
+        isError: updateStatusIsError
+    } = useUpdateTaskStatus();
+    
+    const {
+        mutate: deleteMutate,
+        isPending: isDeleting,
+        isError: isDeleteError
+    } = useDeleteTask();
+    
+    const isBusy = updateStatusIsPending || isDeleting;
+
     const prevStatus = getPreviousStatus(task.status);
     const nextStatus = getNextStatus(task.status);
 
@@ -26,17 +41,30 @@ export function TaskCard({task}:TaskCardProps){
                     {task.title}
                 </Text>
 
-                <View style={[
-                    styles.badge,
-                    {
-                        backgroundColor: priorityPalette.soft,
-                        borderColor: priorityPalette.border,
-                    }
-                ]}
-                >
-                    <Text style={[styles.badgeText, {color: priorityPalette.text}]}>
-                        {PRIORITY_LABELS[task.priority]}
-                    </Text>
+                <View style={styles.actions}>
+                    <Pressable
+                    disabled={isBusy}
+                    onPress={() => onEdit(task)}
+                    style={({pressed}) => [
+                        styles.iconBtn,
+                        isBusy && styles.arrowBtnDisabled,
+                        pressed && !isBusy && styles.arrowBtnPressed,
+                    ]}
+                    >
+                        <Ionicons name="create-outline" size={20} color={theme.colors.textMuted} />
+                    </Pressable>
+
+                    <Pressable
+                    disabled={isBusy}
+                    onPress={() => deleteMutate(task.id)}
+                    style={({pressed}) => [
+                        styles.iconBtn,
+                        isBusy && styles.arrowBtnDisabled,
+                        pressed && !isBusy && styles.arrowBtnPressed,
+                    ]}
+                    >
+                        <Ionicons name="trash-outline" size={20} color={theme.colors.overdue.alert} />
+                    </Pressable>
                 </View>
             </View>
 
@@ -48,6 +76,18 @@ export function TaskCard({task}:TaskCardProps){
             
             <View style={styles.footer}>
                 <View style={styles.footerMeta}>
+                    <View style={[
+                    styles.badge,
+                        {
+                            backgroundColor: priorityPalette.soft,
+                            borderColor: priorityPalette.border,
+                        }
+                    ]}
+                    >
+                        <Text style={[styles.badgeText, {color: priorityPalette.text}]}>
+                            {PRIORITY_LABELS[task.priority]}
+                        </Text>
+                    </View>
                     <Text style={[styles.dateText,overdue && styles.dateOverdue]}>
                         {task.due_date}
                     </Text>
@@ -63,36 +103,54 @@ export function TaskCard({task}:TaskCardProps){
                 <View style={styles.arrows}>
                     {prevStatus ? (
                         <Pressable 
-                        disabled={isPending}
-                        onPress={() => mutate({id: task.id, status: prevStatus})}
+                        disabled={isBusy}
+                        onPress={() => updateStatusMutate({id: task.id, status: prevStatus})}
                         style={({pressed}) => [
                             styles.arrowBtn,
-                            isPending && styles.arrowBtnDisabled,
-                            pressed && !isPending && styles.arrowBtnPressed
+                            {
+                                backgroundColor: overdue
+                                  ? theme.colors.surfaceMuted
+                                  : statusPalette.soft,
+                                borderColor: overdue ? theme.colors.border : statusPalette.border,
+                            }
+                            ,
+                            isBusy && styles.arrowBtnDisabled,
+                            pressed && !isBusy && styles.arrowBtnPressed
                         ]}
                         >
-                            <Ionicons name="arrow-back" size={20} color={theme.colors.text} />
+                            <Ionicons name="arrow-back" size={20} color={overdue ? theme.colors.text: statusPalette.text} />
                         </Pressable>
                     ): null}
 
                     {nextStatus ? (
                         <Pressable
-                        disabled={isPending}
-                        onPress={() => mutate({id: task.id, status: nextStatus})}
+                        disabled={isBusy}
+                        onPress={() => updateStatusMutate({id: task.id, status: nextStatus})}
                         style={({pressed}) => [
                             styles.arrowBtn,
-                            isPending && styles.arrowBtnDisabled,
-                            pressed && !isPending && styles.arrowBtnPressed,
+                            {
+                                backgroundColor: overdue
+                                  ? theme.colors.surfaceMuted
+                                  : statusPalette.soft,
+                                borderColor: overdue ? theme.colors.border : statusPalette.border,
+                            }
+                            ,
+                            isBusy && styles.arrowBtnDisabled,
+                            pressed && !isBusy && styles.arrowBtnPressed,
                         ]}
                         >
-                            <Ionicons name="arrow-forward" size={20} color={theme.colors.text} />
+                            <Ionicons name="arrow-forward" size={20} color={overdue ? theme.colors.text: statusPalette.text} />
                         </Pressable>
                     ): null}
                 </View>
             ): null}
             </View>
-            {isError ? (
+            {updateStatusIsError ? (
                 <Text style={styles.statusErrorText}>Durum güncellenemedi</Text>
+            ): null}
+
+            {isDeleteError ? (
+                <Text style={styles.statusErrorText}>Görev silinemedi</Text>
             ): null}
         </View>    
     )
@@ -128,6 +186,18 @@ const styles = StyleSheet.create({
     titleOverdue: {
         color: theme.colors.overdue.text,
     },
+    actions: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 2
+    },
+    iconBtn: {
+        width: 38,
+        height: 38,
+        borderRadius: theme.radius.sm,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
     description: {
         fontSize: 14,
         lineHeight: 20,
@@ -136,7 +206,7 @@ const styles = StyleSheet.create({
     footer: {
         flexDirection: 'row',
         alignItems: 'center',
-        flexWrap: 'wrap',
+        justifyContent: 'space-between',
         gap: 8,
         marginTop: 4,
     },
