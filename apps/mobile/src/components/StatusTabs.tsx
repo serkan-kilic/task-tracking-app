@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
         borderColor: 'transparent',
     },
     label: {
-        fontSize: 12,
+        fontSize: 11,
         color: theme.colors.textMuted,
         flexShrink: 1,
     },

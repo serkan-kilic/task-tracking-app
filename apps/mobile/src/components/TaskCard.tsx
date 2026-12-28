@@ -14,7 +14,7 @@ export function TaskCard({task}:TaskCardProps){
     return(
         <View style={[styles.card, overdue && styles.cardOverdue]}>
             <View style={styles.header}>
-                <Text style={[styles.title, overdue && styles.titleOverdue]} numberOfLines={1}>
+                <Text style={[styles.title, overdue && styles.titleOverdue]} numberOfLines={2}>
                     {task.title}
                 </Text>
 
