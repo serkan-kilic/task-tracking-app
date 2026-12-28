@@ -4,10 +4,11 @@ import { TaskFilter } from "@/components/TaskFilter";
 import { TaskFormModal } from "@/components/TaskFormModal";
 import { useCreateTask } from "@/hooks/useCreateTask";
 import { useTasks } from "@/hooks/useTasks";
+import { useUpdateTask } from "@/hooks/useUpdateTask";
 import { type TaskFormState, type TaskFormValues } from "@/schemas/task";
 import { useTaskFilterStore } from "@/store/taskFilterStore";
 import { theme } from "@/theme";
-import { TASK_STATUSES, TaskStatus } from "@/types/task";
+import { Task, TASK_STATUSES, TaskStatus } from "@/types/task";
 import { filterTasks } from "@/utils/filterTasks";
 import { sortTasks } from "@/utils/sortTasks";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,6 +23,15 @@ const EMPTY_FORM: TaskFormState ={
   priority: "low",
   due_date: "", 
 };
+
+function taskToFormState(task: Task): TaskFormState {
+  return{
+    title: task.title,
+    description: task.description ?? "",
+    due_date: task.due_date,
+    priority: task.priority,
+  };
+}
 
 function NewTaskCard({onPress}: { onPress: () => void}){
   return (
@@ -92,7 +102,41 @@ export default function Index() {
     })
   }
 
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const {
+    mutate: updateTask,
+    isPending: isUpdating,
+    error: updateError,
+    reset: resetUpdate,
+  } = useUpdateTask();
+
+  function handleStartEdit(task: Task){
+    resetUpdate();
+    setEditingTask(task);
+  }
+
+  function handleCloseEdit(){
+    setEditingTask(null);
+    resetUpdate();
+  }
+
+  function handleUpdate(values: TaskFormValues){
+    if(!editingTask){
+      return;
+    }
+
+    updateTask(
+      {id: editingTask.id, values},
+      {
+        onSuccess: () => {
+          setEditingTask(null);
+        }
+      }
+    )
+  }
+
   const createServerError = createError instanceof Error ? createError.message : null;
+  const updateServerError = updateError instanceof Error ? updateError.message : null;
 
   if(isError){
     return(
@@ -129,7 +173,7 @@ export default function Index() {
       <FlatList
       data={visibleTasks}
       keyExtractor={(task) => String(task.id)}
-      renderItem={({item}) => <TaskCard task={item} />}
+      renderItem={({item}) => <TaskCard task={item} onEdit={handleStartEdit} />}
       contentContainerStyle={styles.listContent}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       refreshing = {isRefetching}
@@ -153,6 +197,16 @@ export default function Index() {
       onClose={handleCloseCreate}
       isPending={isCreating}
       serverError={createServerError}
+      />
+
+      <TaskFormModal
+      visible={editingTask !== null}
+      title="Görevi düzenle"
+      initialValues={editingTask ? taskToFormState(editingTask): EMPTY_FORM}
+      onSubmit={handleUpdate}
+      onClose={handleCloseEdit}
+      isPending={isUpdating}
+      serverError={updateServerError}
       />
     </SafeAreaView>
   );
