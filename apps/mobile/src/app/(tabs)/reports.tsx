@@ -1,4 +1,5 @@
 import { PriorityBarChart } from "@/components/PriorityBarChart";
+import { ReportSummary } from "@/components/ReportSummary";
 import { StatusPieChart } from "@/components/StatusPieChart";
 import { useTasks } from "@/hooks/useTasks";
 import { theme } from "@/theme";
@@ -72,6 +73,7 @@ export default function Reports(){
                 refreshControl={refreshControl}
                 showsVerticalScrollIndicator={false}
             >
+                <ReportSummary stats={stats} />
                 <StatusPieChart slices={stats.slices} />
                 <PriorityBarChart byPriority={stats.byPriority} />
             </ScrollView>
