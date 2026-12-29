@@ -168,8 +168,6 @@ const styles = StyleSheet.create({
     cardOverdue: {
         backgroundColor: theme.colors.overdue.background,
         borderColor: theme.colors.overdue.border,
-        borderLeftWidth: 4,
-        borderLeftColor: theme.colors.overdue.borderAccent,
     },
     header: {
         flexDirection: 'row',
